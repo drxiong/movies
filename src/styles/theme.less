@@ -1,0 +1,30 @@
+@import (reference) './tokens.less';
+
+body {
+  margin: 0;
+  font-family: var(--font-base);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  min-height: 100vh;
+}
+
+#app {
+  min-height: 100vh;
+  background-color: var(--color-bg);
+}
+
+:root {
+  --iv-color-primary: var(--color-primary);
+  --iv-color-success: var(--color-success);
+  --iv-color-warning: var(--color-warning);
+  --iv-color-error: var(--color-danger);
+  --iv-text-color: var(--color-text);
+  --iv-text-color-secondary: var(--color-text-muted);
+  --iv-border-color: var(--color-border);
+}
+
+.app-shell {
+  max-width: var(--layout-max-width);
+  margin: 0 auto;
+  padding: var(--layout-padding);
+}
