@@ -62,19 +62,28 @@ function handleLoadMore() {
       当前处于离线状态，搜索功能不可用。
     </Alert>
 
-    <SearchResultList
-      :results="searchStore.results"
-      :status="searchStore.status"
-      :last-submitted-query="searchStore.lastSubmittedQuery"
-      :error-message="searchStore.errorMessage"
-      :can-load-more="canLoadMore"
-      :is-loading-more="searchStore.isLoadingMore"
-      @load-more="handleLoadMore"
-    />
+    <div class="search-page__results-area" role="region" aria-label="搜索结果">
+      <SearchResultList
+        :results="searchStore.results"
+        :status="searchStore.status"
+        :last-submitted-query="searchStore.lastSubmittedQuery"
+        :error-message="searchStore.errorMessage"
+        :can-load-more="canLoadMore"
+        :is-loading-more="searchStore.isLoadingMore"
+        @load-more="handleLoadMore"
+      />
+    </div>
   </section>
 </template>
 
 <style scoped lang="less">
+.search-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: calc(100vh - 140px);
+}
+
 .search-page__header {
   margin-bottom: 1.5rem;
 }
@@ -91,5 +100,40 @@ function handleLoadMore() {
 
 .search-page__alert {
   margin-top: 1rem;
+}
+
+.search-page__results-area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+
+  /* Subtle scrollbar styling */
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+  }
+
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+@media (max-width: 768px) {
+  .search-page {
+    height: auto;
+  }
+
+  .search-page__results-area {
+    overflow: visible;
+    padding-right: 0;
+  }
 }
 </style>
