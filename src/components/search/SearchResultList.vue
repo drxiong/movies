@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import SortingControls from '@/components/common/SortingControls.vue'
 import InfiniteScrollObserver from '@/components/common/InfiniteScrollObserver.vue'
@@ -37,13 +37,6 @@ const searchSortingFields: Array<{ field: SortField; label: string }> = [
 const { sortItems } = useSorting('search')
 const sortedResults = computed(() => sortItems(props.results))
 const showSorting = computed(() => props.status === 'success' && props.results.length > 1)
-const DEFAULT_COLUMNS = 3
-type MediaRule = { query: string; columns: number; mql?: MediaQueryList }
-const mediaRules: MediaRule[] = [
-  { query: '(max-width: 640px)', columns: 1 },
-  { query: '(max-width: 1024px)', columns: 2 },
-]
-const columnCount = ref(DEFAULT_COLUMNS)
 
 const canAutoLoad = computed(
   () => props.canLoadMore && !props.isLoadingMore && props.status === 'success',
@@ -52,46 +45,6 @@ const canAutoLoad = computed(
 function requestLoadMore() {
   emit('load-more')
 }
-
-const masonryColumns = computed(() => {
-  const maxColumns = Math.max(1, columnCount.value)
-  const totalItems = sortedResults.value.length
-  const columns = Math.min(maxColumns, Math.max(1, totalItems))
-  const buckets: MovieSummary[][] = Array.from({ length: columns }, () => [])
-  sortedResults.value.forEach((movie, index) => {
-    buckets[index % columns].push(movie)
-  })
-  return buckets
-})
-
-function updateColumnCount() {
-  if (typeof window === 'undefined') {
-    columnCount.value = DEFAULT_COLUMNS
-    return
-  }
-  for (const rule of mediaRules) {
-    if (rule.mql?.matches) {
-      columnCount.value = rule.columns
-      return
-    }
-  }
-  columnCount.value = DEFAULT_COLUMNS
-}
-
-onMounted(() => {
-  if (typeof window === 'undefined') return
-  mediaRules.forEach(rule => {
-    rule.mql = window.matchMedia(rule.query)
-    rule.mql.addEventListener('change', updateColumnCount)
-  })
-  updateColumnCount()
-})
-
-onBeforeUnmount(() => {
-  mediaRules.forEach(rule => {
-    rule.mql?.removeEventListener('change', updateColumnCount)
-  })
-})
 </script>
 
 <template>
@@ -128,43 +81,37 @@ onBeforeUnmount(() => {
         target="search"
         :fields="searchSortingFields"
       />
-      <div class="results__masonry" :data-columns="columnCount">
-        <div
-          v-for="(column, columnIndex) in masonryColumns"
-          :key="`column-${columnIndex}`"
-          class="results__column"
+      <div class="results__masonry">
+        <RouterLink
+          v-for="movie in sortedResults"
+          :key="movie.id"
+          :to="{ name: 'movie-detail', params: { id: movie.id } }"
+          class="results__card-link"
         >
-          <RouterLink
-            v-for="movie in column"
-            :key="movie.id"
-            :to="{ name: 'movie-detail', params: { id: movie.id } }"
-            class="results__card-link"
-          >
-            <Card class="results__card" hoverable>
-              <div class="results__card-header">
-                <WatchlistToggle :movie="movie" source="search" size="small" />
+          <Card class="results__card" hoverable>
+            <div class="results__card-header">
+              <WatchlistToggle :movie="movie" source="search" size="small" />
+            </div>
+            <div class="results__card-body">
+              <div class="results__poster">
+                <img
+                  v-if="movie.posterPath"
+                  :src="`https://image.tmdb.org/t/p/w342${movie.posterPath}`"
+                  :alt="`${movie.title} 海报`"
+                >
+                <div v-else class="results__poster--placeholder" aria-hidden="true">No Poster</div>
               </div>
-              <div class="results__card-body">
-                <div class="results__poster">
-                  <img
-                    v-if="movie.posterPath"
-                    :src="`https://image.tmdb.org/t/p/w342${movie.posterPath}`"
-                    :alt="`${movie.title} 海报`"
-                  >
-                  <div v-else class="results__poster--placeholder" aria-hidden="true">No Poster</div>
-                </div>
-                <div class="results__meta">
-                  <h3>{{ movie.title }}</h3>
-                  <p class="results__info">
-                    <span>{{ movie.releaseDate ? movie.releaseDate.slice(0, 4) : '未知年份' }}</span>
-                    <span>评分 {{ movie.voteAverage }}</span>
-                  </p>
-                  <p class="results__overview">{{ movie.overviewSnippet }}</p>
-                </div>
+              <div class="results__meta">
+                <h3>{{ movie.title }}</h3>
+                <p class="results__info">
+                  <span>{{ movie.releaseDate ? movie.releaseDate.slice(0, 4) : '未知年份' }}</span>
+                  <span>评分 {{ movie.voteAverage }}</span>
+                </p>
+                <p class="results__overview">{{ movie.overviewSnippet }}</p>
               </div>
-            </Card>
-          </RouterLink>
-        </div>
+            </div>
+          </Card>
+        </RouterLink>
       </div>
       <div
         v-if="canLoadMore || isLoadingMore"
@@ -208,18 +155,21 @@ onBeforeUnmount(() => {
 }
 
 .results__masonry {
-  display: flex;
-  gap: 1rem;
+  column-count: 3;
+  column-gap: 1rem;
   width: 100%;
-  align-items: flex-start;
 }
 
-.results__column {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
+@media (max-width: 1024px) {
+  .results__masonry {
+    column-count: 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .results__masonry {
+    column-count: 1;
+  }
 }
 
 .results__controls {
@@ -230,7 +180,8 @@ onBeforeUnmount(() => {
   text-decoration: none;
   color: inherit;
   display: block;
-  margin-bottom: 0;
+  break-inside: avoid;
+  margin-bottom: 1rem;
 }
 
 .results__card {
