@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { Modal } from 'view-ui-plus'
 import SortingControls from '@/components/common/SortingControls.vue'
 import WatchlistToggle from '@/components/watchlist/WatchlistToggle.vue'
+import WatchLottery from '@/components/watchlist/WatchLottery.vue'
 import { useWatchlistStore } from '@/store/watchlistStore'
 import { useSorting } from '@/composables/useSorting'
 import type { SortField } from '@/types/search'
@@ -67,6 +68,8 @@ function handleClear() {
         <Button type="text" :disabled="!hasItems" @click="handleClear">清空全部</Button>
       </div>
     </header>
+
+    <WatchLottery class="watchlist-page__lottery" :items="watchlistStore.items" />
 
     <SortingControls
       class="watchlist-page__controls"
@@ -134,6 +137,10 @@ function handleClear() {
 .watchlist-page__hint {
   color: var(--color-text-muted);
   margin: 0.25rem 0 0;
+}
+
+.watchlist-page__lottery {
+  margin-bottom: 0.5rem;
 }
 
 .watchlist-page__actions {
