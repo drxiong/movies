@@ -112,18 +112,19 @@ function handleDirectionChange(direction: SortDirection) {
 
 .sorting-controls__field {
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .sorting-controls__label {
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: var(--color-text-muted);
+  white-space: nowrap;
 }
 
 .sorting-controls__select {
   min-width: 180px;
-  padding: 0.4rem 0.6rem;
+  padding: 0.45rem 0.75rem;
   border-radius: 6px;
   border: 1px solid var(--color-panel-muted);
   background: var(--color-panel);
@@ -132,15 +133,17 @@ function handleDirectionChange(direction: SortDirection) {
 
 .sorting-controls__directions {
   display: inline-flex;
+  align-items: center;
   border: 1px solid var(--color-panel-muted);
   border-radius: 999px;
   overflow: hidden;
+  height: 2.25rem;
 }
 
 .sorting-controls__btn {
   border: none;
   background: transparent;
-  padding: 0.4rem 0.9rem;
+  padding: 0 1rem;
   cursor: pointer;
   color: var(--color-text-muted);
   font-size: 0.9rem;
