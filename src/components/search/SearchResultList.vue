@@ -81,7 +81,7 @@ function requestLoadMore() {
         target="search"
         :fields="searchSortingFields"
       />
-      <div class="results__masonry">
+      <div class="results__grid">
         <RouterLink
           v-for="movie in sortedResults"
           :key="movie.id"
@@ -89,10 +89,7 @@ function requestLoadMore() {
           class="results__card-link"
         >
           <Card class="results__card" hoverable>
-            <div class="results__card-header">
-              <WatchlistToggle :movie="movie" source="search" size="small" />
-            </div>
-            <div class="results__card-body">
+            <div class="results__card-content">
               <div class="results__poster">
                 <img
                   v-if="movie.posterPath"
@@ -102,10 +99,15 @@ function requestLoadMore() {
                 <div v-else class="results__poster--placeholder" aria-hidden="true">No Poster</div>
               </div>
               <div class="results__meta">
+                <div class="results__meta-top">
+                  <span class="results__year">
+                    {{ movie.releaseDate ? movie.releaseDate.slice(0, 4) : '未知年份' }}
+                  </span>
+                  <WatchlistToggle :movie="movie" source="search" size="small" />
+                </div>
                 <h3>{{ movie.title }}</h3>
                 <p class="results__info">
-                  <span>{{ movie.releaseDate ? movie.releaseDate.slice(0, 4) : '未知年份' }}</span>
-                  <span>评分 {{ movie.voteAverage }}</span>
+                  <span class="results__badge">评分 {{ movie.voteAverage }}</span>
                 </p>
                 <p class="results__overview">{{ movie.overviewSnippet }}</p>
               </div>
@@ -154,21 +156,15 @@ function requestLoadMore() {
   padding: 2rem 0;
 }
 
-.results__masonry {
-  column-count: 3;
-  column-gap: 1rem;
-  width: 100%;
+.results__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
 }
 
-@media (max-width: 1024px) {
-  .results__masonry {
-    column-count: 2;
-  }
-}
-
-@media (max-width: 640px) {
-  .results__masonry {
-    column-count: 1;
+@media (max-width: 768px) {
+  .results__grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -180,68 +176,105 @@ function requestLoadMore() {
   text-decoration: none;
   color: inherit;
   display: block;
-  break-inside: avoid;
-  margin-bottom: 1rem;
 }
 
 .results__card {
-  background-color: var(--color-panel, #f7f8fa);
-  display: block;
+  background: linear-gradient(135deg, rgba(26, 32, 44, 0.85), rgba(45, 55, 72, 0.95));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 35px rgba(15, 23, 42, 0.25);
+  border-radius: 20px;
+  height: 260px;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 30px 40px rgba(15, 23, 42, 0.35);
+  }
 }
 
-.results__card-body {
+.results__card-content {
   display: flex;
-  gap: 1rem;
-}
-
-.results__card-header {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 0.5rem;
+  height: 100%;
+  gap: 1.25rem;
+  padding: 1.25rem;
 }
 
 .results__poster {
-  width: 110px;
+  width: 150px;
   flex-shrink: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
   img {
     width: 100%;
-    border-radius: 8px;
+    height: 100%;
+    object-fit: cover;
     display: block;
   }
 
   &--placeholder {
     width: 100%;
-    height: 160px;
-    border-radius: 8px;
-    background: var(--color-panel-muted);
-    display: grid;
-    place-items: center;
+    height: 100%;
     color: var(--color-text-muted);
-    font-size: 0.85rem;
+    font-size: 0.9rem;
   }
 }
 
 .results__meta {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #f7fafc;
 
   h3 {
-    margin: 0 0 0.25rem 0;
-    font-size: 1.1rem;
+    margin: 0.25rem 0 0.5rem;
+    font-size: 1.15rem;
   }
 }
 
-.results__info {
+.results__meta-top {
   display: flex;
-  gap: 0.75rem;
+  justify-content: space-between;
+  align-items: center;
   color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.results__year {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.results__info {
   margin: 0 0 0.5rem;
+}
+
+.results__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0.85rem;
 }
 
 .results__overview {
   margin: 0;
-  color: var(--color-text);
+  color: rgba(247, 250, 252, 0.92);
   line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .results__alert {
