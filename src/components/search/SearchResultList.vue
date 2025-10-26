@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import SortingControls from '@/components/common/SortingControls.vue'
+import InfiniteScrollObserver from '@/components/common/InfiniteScrollObserver.vue'
 import WatchlistToggle from '@/components/watchlist/WatchlistToggle.vue'
 import { useSorting } from '@/composables/useSorting'
 import type { MovieSummary } from '@/types/movies'
@@ -36,55 +37,14 @@ const searchSortingFields: Array<{ field: SortField; label: string }> = [
 const { sortItems } = useSorting('search')
 const sortedResults = computed(() => sortItems(props.results))
 const showSorting = computed(() => props.status === 'success' && props.results.length > 1)
-const sentinel = ref<HTMLElement | null>(null)
-let observer: IntersectionObserver | null = null
 
 const canAutoLoad = computed(
   () => props.canLoadMore && !props.isLoadingMore && props.status === 'success',
 )
 
-const supportsObserver = typeof window !== 'undefined' && 'IntersectionObserver' in window
 function requestLoadMore() {
   emit('load-more')
 }
-
-function cleanupObserver() {
-  if (observer) {
-    observer.disconnect()
-    observer = null
-  }
-}
-
-function initObserver() {
-  if (!supportsObserver || !canAutoLoad.value || !sentinel.value) return
-  cleanupObserver()
-  observer = new IntersectionObserver(
-    entries => {
-      const entry = entries[0]
-      if (entry?.isIntersecting && !props.isLoadingMore) {
-        emit('load-more')
-      }
-    },
-    {
-      rootMargin: '200px 0px',
-      threshold: 0.1,
-    },
-  )
-  observer.observe(sentinel.value)
-}
-
-watch(
-  () => [canAutoLoad.value, sentinel.value] as const,
-  () => {
-    cleanupObserver()
-    initObserver()
-  },
-  { immediate: true },
-)
-
-onBeforeUnmount(() => {
-  cleanupObserver()
-})
 </script>
 
 <template>
@@ -160,10 +120,11 @@ onBeforeUnmount(() => {
         <Spin v-if="isLoadingMore" size="large" />
         <Button v-else type="text" @click="requestLoadMore">加载更多</Button>
       </div>
-      <div
-        ref="sentinel"
+      <InfiniteScrollObserver
+        v-if="canLoadMore || isLoadingMore"
         class="results__sentinel"
-        aria-hidden="true"
+        :disabled="!canAutoLoad"
+        @reach-end="requestLoadMore"
       />
     </div>
   </section>
