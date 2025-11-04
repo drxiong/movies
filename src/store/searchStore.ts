@@ -4,6 +4,7 @@ import type { MovieSummary, MovieSearchResult } from '@/types/movies'
 import type { SearchStatus, SortPreference } from '@/types/search'
 import { searchMovies } from '@/api/tmdb/searchService'
 import { useTelemetry } from '@/composables/useTelemetry'
+import { DataValidationError } from '@/api/validationErrors'
 
 const DEFAULT_SORT: SortPreference = {
   field: 'relevance',
@@ -78,6 +79,11 @@ export const useSearchStore = defineStore('search', () => {
       applySearchResponse(response, trimmed, shouldAppend)
     } catch (error) {
       if ((error as Error).name === 'CanceledError') {
+        return
+      }
+      if (error instanceof DataValidationError) {
+        status.value = 'error'
+        errorMessage.value = error.message
         return
       }
       if (shouldAppend) {

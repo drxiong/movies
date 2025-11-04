@@ -1,23 +1,6 @@
 import { httpRequest } from '@/api/httpClient'
 import type { MovieSearchResult, MovieSummary } from '@/types/movies'
-
-interface TmdbMovie {
-  id: number
-  title: string
-  original_title?: string
-  poster_path?: string
-  release_date?: string
-  vote_average: number
-  overview?: string
-  popularity: number
-}
-
-interface TmdbSearchResponse {
-  page: number
-  total_pages: number
-  total_results: number
-  results: TmdbMovie[]
-}
+import { validateSearchResponse, type TmdbMovie } from '@/api/tmdb/validators'
 
 export interface SearchMoviesOptions {
   query: string
@@ -48,7 +31,7 @@ function buildSnippet(text?: string) {
 }
 
 export async function searchMovies(options: SearchMoviesOptions): Promise<MovieSearchResult> {
-  const response = await httpRequest<TmdbSearchResponse>('get', '/search/movie', {
+  const rawResponse = await httpRequest('get', '/search/movie', {
     params: {
       query: options.query,
       page: options.page ?? 1,
@@ -58,6 +41,7 @@ export async function searchMovies(options: SearchMoviesOptions): Promise<MovieS
     cacheTtlMs: 30_000,
     signal: options.signal,
   })
+  const response = validateSearchResponse(rawResponse)
 
   return {
     page: response.page,

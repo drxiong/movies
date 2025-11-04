@@ -4,6 +4,7 @@ import { getMovieDetail } from '@/api/tmdb/movieService'
 import type { MovieDetail } from '@/types/movies'
 import type { HttpError } from '@/api/httpClient'
 import { useTelemetry } from '@/composables/useTelemetry'
+import { DataValidationError } from '@/api/validationErrors'
 
 export type DetailStatus = 'idle' | 'loading' | 'success' | 'error'
 
@@ -45,6 +46,18 @@ export const useMovieDetailStore = defineStore('movieDetail', () => {
         return
       }
       status.value = 'error'
+      if (error instanceof DataValidationError) {
+        errorMessage.value = error.message
+        telemetry.emit({
+          name: 'api_error',
+          payload: {
+            endpoint: `/movie/${id}`,
+            code: 0,
+            retryAfter: undefined,
+          },
+        })
+        return
+      }
       const httpError = error as HttpError
       const detailsMessage =
         typeof httpError.details === 'object' && httpError.details

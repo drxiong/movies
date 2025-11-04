@@ -1,52 +1,13 @@
 import { httpRequest } from '@/api/httpClient'
 import type { MovieDetail, CastMember, CrewMember, VideoAsset } from '@/types/movies'
-
-interface TmdbMovieDetail {
-  id: number
-  title: string
-  original_title?: string
-  poster_path?: string | null
-  backdrop_path?: string | null
-  release_date?: string | null
-  runtime?: number | null
-  genres?: Array<{ id: number; name: string }>
-  spoken_languages?: Array<{ iso_639_1: string; name?: string; english_name?: string }>
-  overview?: string | null
-  vote_average?: number
-  popularity?: number
-  homepage?: string | null
-  status?: string | null
-  tagline?: string | null
-}
-
-interface TmdbCreditsResponse {
-  id: number
-  cast: Array<{
-    id: number
-    name: string
-    character?: string
-    order: number
-    profile_path?: string | null
-  }>
-  crew: Array<{
-    id: number
-    name: string
-    job: string
-    department?: string
-    profile_path?: string | null
-  }>
-}
-
-interface TmdbVideosResponse {
-  id: number
-  results: Array<{
-    id: string
-    key: string
-    name: string
-    site: string
-    type: string
-  }>
-}
+import {
+  validateMovieDetailResponse,
+  validateCreditsResponse,
+  validateVideosResponse,
+  type TmdbMovieDetail,
+  type TmdbCreditsResponse,
+  type TmdbVideosResponse,
+} from '@/api/tmdb/validators'
 
 interface MovieDetailOptions {
   language?: string
@@ -68,24 +29,28 @@ export async function getMovieDetail(movieId: number, options?: MovieDetailOptio
   const signal = options?.signal
 
   const [detail, credits, videos] = await Promise.all([
-    httpRequest<TmdbMovieDetail>('get', `/movie/${movieId}`, {
+    httpRequest('get', `/movie/${movieId}`, {
       params: { language },
       cacheTtlMs: options?.cacheTtlMs ?? DETAIL_CACHE_TTL,
       signal,
     }),
-    httpRequest<TmdbCreditsResponse>('get', `/movie/${movieId}/credits`, {
+    httpRequest('get', `/movie/${movieId}/credits`, {
       params: { language },
       cacheTtlMs: options?.cacheTtlMs ?? DETAIL_CACHE_TTL,
       signal,
     }),
-    httpRequest<TmdbVideosResponse>('get', `/movie/${movieId}/videos`, {
+    httpRequest('get', `/movie/${movieId}/videos`, {
       params: { language },
       cacheTtlMs: options?.cacheTtlMs ?? DETAIL_CACHE_TTL,
       signal,
     }),
   ])
 
-  const aggregated = transformMovieDetail(detail, credits, videos)
+  const validatedDetail = validateMovieDetailResponse(detail)
+  const validatedCredits = validateCreditsResponse(credits)
+  const validatedVideos = validateVideosResponse(videos)
+
+  const aggregated = transformMovieDetail(validatedDetail, validatedCredits, validatedVideos)
   detailCache.set(movieId, {
     expiresAt: Date.now() + DETAIL_CACHE_TTL,
     payload: aggregated,
