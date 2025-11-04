@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { Modal } from 'view-ui-plus'
 import type { MovieDetail, MovieSummary, WatchlistSource } from '@/types/movies'
 import { useWatchlistStore } from '@/store/watchlistStore'
 
@@ -20,7 +21,17 @@ const isActive = computed(() => watchlistStore.isInWatchlist(props.movie.id))
 const label = computed(() => (isActive.value ? '已在待看' : '加入待看'))
 
 function handleToggle() {
-  watchlistStore.toggle(props.movie, props.source)
+  if (isActive.value) {
+    Modal.confirm({
+      title: '移出待看清单？',
+      content: `确认将《${props.movie.title}》移出待看清单吗？`,
+      onOk: () => {
+        watchlistStore.remove(props.movie.id, props.source)
+      },
+    })
+    return
+  }
+  watchlistStore.add(props.movie, props.source)
 }
 </script>
 
