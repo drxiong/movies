@@ -27,21 +27,6 @@ export default defineConfig(({ mode }) => {
       reportCompressedSize: true,
       chunkSizeWarningLimit: 700,
       rollupOptions: {
-        output: {
-          manualChunks(id) {
-            if (id.includes('node_modules')) {
-              if (id.includes('view-ui-plus')) {
-                return 'vendor-ui'
-              }
-              if (id.includes('vue')) {
-                return 'vendor-vue'
-              }
-              if (id.includes('axios') || id.includes('pinia') || id.includes('dayjs')) {
-                return 'vendor-utils'
-              }
-            }
-          },
-        },
         plugins: shouldAnalyze
           ? [
             visualizer({
