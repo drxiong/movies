@@ -21,17 +21,44 @@ export default defineConfig(({ mode }) => {
     },
     envPrefix: 'VITE_',
     build: {
+      target: 'es2019',
+      minify: 'esbuild',
+      cssCodeSplit: true,
+      reportCompressedSize: true,
+      chunkSizeWarningLimit: 700,
       rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules')) {
+              if (id.includes('view-ui-plus')) {
+                return 'vendor-ui'
+              }
+              if (id.includes('vue')) {
+                return 'vendor-vue'
+              }
+              if (id.includes('axios') || id.includes('pinia') || id.includes('dayjs')) {
+                return 'vendor-utils'
+              }
+            }
+          },
+        },
         plugins: shouldAnalyze
           ? [
-              visualizer({
-                filename: 'dist/bundle-stats.html',
-                title: 'TMDB Frontend Bundle',
-                gzipSize: true,
-                brotliSize: true,
-              }),
-            ]
+            visualizer({
+              filename: 'dist/bundle-stats.html',
+              title: 'TMDB Frontend Bundle',
+              gzipSize: true,
+              brotliSize: true,
+            }),
+          ]
           : [],
+      },
+      sourcemap: false,
+      assetsInlineLimit: 4096,
+      emptyOutDir: true,
+      esbuild: {
+        drop: ['console', 'debugger'],
+        legalComments: 'none',
       },
     },
     define: {
