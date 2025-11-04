@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { WatchlistItem } from '@/types/movies'
+import { buildPosterUrl } from '@/utils/imageHelpers'
 
 const props = defineProps<{
   items: WatchlistItem[]
@@ -118,11 +119,10 @@ onBeforeUnmount(() => {
         >
           <div class="lottery-card__poster">
             <img
-              v-if="activeItem.movie.posterPath"
-              :src="`https://image.tmdb.org/t/p/w342${activeItem.movie.posterPath}`"
+              :src="buildPosterUrl(activeItem.movie.posterPath, 'w342')"
               :alt="`${activeItem.movie.title} 海报`"
+              loading="lazy"
             >
-            <div v-else class="lottery-card__placeholder" aria-hidden="true">No Poster</div>
           </div>
           <div class="lottery-card__detail">
             <h3>{{ activeItem.movie.title }}</h3>
@@ -234,17 +234,6 @@ onBeforeUnmount(() => {
     width: 100%;
   }
 }
-
-.lottery-card__placeholder {
-  width: 100%;
-  height: 180px;
-  display: grid;
-  place-items: center;
-  background: var(--color-panel-muted);
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-}
-
 .lottery-card--empty {
   min-height: 180px;
   align-items: center;

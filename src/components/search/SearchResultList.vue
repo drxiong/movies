@@ -4,6 +4,8 @@ import { RouterLink } from 'vue-router'
 import SortingControls from '@/components/common/SortingControls.vue'
 import InfiniteScrollObserver from '@/components/common/InfiniteScrollObserver.vue'
 import WatchlistToggle from '@/components/watchlist/WatchlistToggle.vue'
+import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import { buildPosterUrl } from '@/utils/imageHelpers'
 import { useSorting } from '@/composables/useSorting'
 import type { MovieSummary } from '@/types/movies'
 import type { SearchStatus, SortField } from '@/types/search'
@@ -54,7 +56,7 @@ function requestLoadMore() {
     </div>
 
     <div v-else-if="status === 'loading'" class="results__loading" aria-live="polite">
-      <Spin size="large" />
+      <LoadingSpinner size="large" />
       <p>正在从 TMDB 拉取数据…</p>
     </div>
 
@@ -92,11 +94,10 @@ function requestLoadMore() {
             <div class="results__card-content">
               <div class="results__poster">
                 <img
-                  v-if="movie.posterPath"
-                  :src="`https://image.tmdb.org/t/p/w342${movie.posterPath}`"
+                  :src="buildPosterUrl(movie.posterPath, 'w342')"
                   :alt="`${movie.title} 海报`"
+                  loading="lazy"
                 >
-                <div v-else class="results__poster--placeholder" aria-hidden="true">No Poster</div>
               </div>
               <div class="results__meta">
                 <div class="results__meta-top">
@@ -119,7 +120,7 @@ function requestLoadMore() {
         v-if="canLoadMore || isLoadingMore"
         class="results__load-more"
       >
-        <Spin v-if="isLoadingMore" size="large" />
+        <LoadingSpinner v-if="isLoadingMore" size="large" />
         <Button v-else type="text" @click="requestLoadMore">加载更多</Button>
       </div>
       <InfiniteScrollObserver
@@ -217,13 +218,6 @@ function requestLoadMore() {
     height: 100%;
     object-fit: cover;
     display: block;
-  }
-
-  &--placeholder {
-    width: 100%;
-    height: 100%;
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
   }
 }
 

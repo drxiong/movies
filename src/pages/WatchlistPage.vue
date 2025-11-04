@@ -7,6 +7,7 @@ import WatchlistToggle from '@/components/watchlist/WatchlistToggle.vue'
 import WatchLottery from '@/components/watchlist/WatchLottery.vue'
 import { useWatchlistStore } from '@/store/watchlistStore'
 import { useSorting } from '@/composables/useSorting'
+import { buildPosterUrl } from '@/utils/imageHelpers'
 import type { SortField } from '@/types/search'
 
 const watchlistStore = useWatchlistStore()
@@ -86,11 +87,10 @@ function handleClear() {
       <li v-for="item in sortedItems" :key="item.movie.id" class="watchlist-card">
         <div class="watchlist-card__poster">
           <img
-            v-if="item.movie.posterPath"
-            :src="`https://image.tmdb.org/t/p/w185${item.movie.posterPath}`"
+            :src="buildPosterUrl(item.movie.posterPath, 'w185')"
             :alt="`${item.movie.title} 海报`"
+            loading="lazy"
           >
-          <div v-else class="watchlist-card__placeholder" aria-hidden="true">No Poster</div>
         </div>
         <div class="watchlist-card__body">
           <div class="watchlist-card__title">
@@ -190,18 +190,6 @@ function handleClear() {
     display: block;
   }
 }
-
-.watchlist-card__placeholder {
-  width: 100%;
-  height: 190px;
-  border-radius: 10px;
-  background: var(--color-panel-muted);
-  display: grid;
-  place-items: center;
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-}
-
 .watchlist-card__body {
   flex: 1;
   display: flex;
@@ -249,8 +237,7 @@ function handleClear() {
   .watchlist-card__poster {
     width: 100%;
 
-    img,
-    .watchlist-card__placeholder {
+    img {
       width: 100%;
       height: auto;
     }

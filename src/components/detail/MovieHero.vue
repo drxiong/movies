@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import WatchlistToggle from '@/components/watchlist/WatchlistToggle.vue'
 import type { MovieDetail } from '@/types/movies'
+import { buildPosterUrl } from '@/utils/imageHelpers'
 
 const props = defineProps<{
   movie: MovieDetail | null
@@ -29,8 +30,9 @@ const genreLabel = computed(() => {
 const languagesLabel = computed(() => props.movie?.spokenLanguages?.join('、') ?? '')
 const crewHighlights = computed(() => props.movie?.crewHighlights ?? [])
 const ratingLabel = computed(() => (props.movie ? props.movie.voteAverage.toFixed(1) : '--'))
-const posterUrl = computed(() =>
-  props.movie?.posterPath ? `https://image.tmdb.org/t/p/w500${props.movie.posterPath}` : '',
+const posterUrl = computed(() => buildPosterUrl(props.movie?.posterPath, 'w500'))
+const posterAlt = computed(() =>
+  props.movie?.title ? `${props.movie.title} 海报` : '默认海报',
 )
 const backdropStyle = computed(() => {
   if (!props.movie?.backdropPath) return {}
@@ -46,12 +48,10 @@ const backdropStyle = computed(() => {
   <section class="movie-hero" :class="{ 'movie-hero--loading': loading }" :style="backdropStyle">
     <div class="movie-hero__poster">
       <img
-        v-if="posterUrl"
         :src="posterUrl"
-        :alt="`${movie?.title} 海报`"
+        :alt="posterAlt"
         loading="lazy"
       >
-      <div v-else class="movie-hero__poster--placeholder" aria-hidden="true">暂无海报</div>
     </div>
 
     <div class="movie-hero__content">
@@ -143,21 +143,13 @@ const backdropStyle = computed(() => {
   z-index: 1;
 }
 
-.movie-hero__poster img,
-.movie-hero__poster--placeholder {
+.movie-hero__poster img {
   width: 100%;
   border-radius: 12px;
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
   min-height: 360px;
   object-fit: cover;
   background: rgba(255, 255, 255, 0.05);
-}
-
-.movie-hero__poster--placeholder {
-  display: grid;
-  place-items: center;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 0.95rem;
 }
 
 .movie-hero__content {
@@ -283,8 +275,7 @@ const backdropStyle = computed(() => {
     grid-template-columns: 1fr;
   }
 
-  .movie-hero__poster img,
-  .movie-hero__poster--placeholder {
+  .movie-hero__poster img {
     min-height: 300px;
   }
 }
